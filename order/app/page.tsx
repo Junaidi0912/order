@@ -12,8 +12,8 @@ import { toast } from "sonner";
 import { Search, ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 
 // ── Ganti sesuai kebutuhan ──
-const NAMA_EVENT = "Bisnis Day 2026";
-const NAMA_SEKOLAH = "SMK Negeri 1";
+const NAMA_EVENT = "....";
+const NAMA_SEKOLAH = "SMAN 1 TANJUNG";
 // ────────────────────────────
 
 export default function OrderPage() {
@@ -293,7 +293,7 @@ export default function OrderPage() {
             <div className="space-y-1.5">
               <Label className="text-gray-700 font-medium text-sm">Kelas</Label>
               <Input
-                placeholder="Contoh: XI RPL 1"
+                placeholder="Contoh: XI MIPA 5"
                 value={kelas}
                 onChange={(e) => setKelas(e.target.value)}
                 className="rounded-xl border-gray-200 focus:border-blue-400"
@@ -302,7 +302,7 @@ export default function OrderPage() {
             <div className="space-y-1.5">
               <Label className="text-gray-700 font-medium text-sm">Tempat Pengantaran</Label>
               <Input
-                placeholder="Contoh: Kelas XI RPL 1"
+                placeholder="Contoh: Di depan kelas XI MIPA 5"
                 value={tempatPengantaran}
                 onChange={(e) => setTempatPengantaran(e.target.value)}
                 className="rounded-xl border-gray-200 focus:border-blue-400"

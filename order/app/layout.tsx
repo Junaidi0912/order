@@ -3,7 +3,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: "Sistem Pemesanan",
+  title: "Pemesanan Menu",
   description: "Aplikasi pemesanan makanan digital",
 };
 
