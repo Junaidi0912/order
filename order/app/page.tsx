@@ -12,8 +12,8 @@ import { toast } from "sonner";
 import { Search, ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 
 // ── Ganti sesuai kebutuhan ──
-const NAMA_EVENT = "....";
-const NAMA_SEKOLAH = "SMAN 1 TANJUNG";
+const NAMA_EVENT = "Bisnis Day 2026";
+const NAMA_SEKOLAH = "SMK Negeri 1";
 // ────────────────────────────
 
 export default function OrderPage() {
@@ -30,16 +30,12 @@ export default function OrderPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    async function fetchMenu() {
-      const { data } = await supabase
-        .from("menu")
-        .select("*")
-        .eq("tersedia", true)
-        .order("created_at");
-      if (data) setMenuList(data);
-    }
-    fetchMenu();
-  }, []);
+  async function fetchMenu() {
+    const { data } = await supabase.from("menu").select("*").order("created_at");
+    if (data) setMenuList(data);
+  }
+  fetchMenu();
+}, []);
 
   async function fetchMenu() {
     const { data } = await supabase
@@ -87,7 +83,7 @@ export default function OrderPage() {
   }
 
   function handleCheckout() {
-    if (!nama.trim() || !kelas.trim() || !nomorWa.trim() || !tempatPengantaran.trim()) {
+    if (!nama.trim() || !kelas.trim() || !tempatPengantaran.trim()) {
       toast.error("Semua field wajib diisi!"); return;
     }
     setShowForm(false);
@@ -100,7 +96,7 @@ export default function OrderPage() {
     const { error } = await supabase.from("pesanan").insert({
       nama_pelanggan: nama,
       kelas,
-      nomor_wa: nomorWa,
+      nomor_wa: "",
       tempat_pengantaran: tempatPengantaran,
       items: keranjang,
       total_harga: totalHarga,
@@ -113,12 +109,10 @@ export default function OrderPage() {
       return;
     }
 
-    // Kurangi stok otomatis
     for (const item of keranjang) {
       await supabase.rpc("kurangi_stok", { menu_id: item.menu.id, jumlah: item.jumlah });
     }
 
-    // Refresh menu otomatis setelah order agar stok langsung update
     await fetchMenu();
 
     setLoading(false);
@@ -157,7 +151,6 @@ export default function OrderPage() {
             </button>
           </div>
 
-          {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-300" />
             <input
@@ -288,22 +281,33 @@ export default function OrderPage() {
 
           {/* Form */}
           <div className="space-y-3">
-            {[
-              { label: "Nama", val: nama, set: setNama, ph: "Nama lengkap kamu" },
-              { label: "Kelas (untuk GTK isi dengan -)", val: kelas, set: setKelas, ph: "Contoh: XI MIPA 5" },
-              
-              { label: "Tempat Pengantaran", val: tempatPengantaran, set: setTempatPengantaran, ph: "Contoh: Di depan Kelas XI Mipa 5" },
-            ].map((f) => (
-              <div key={f.label} className="space-y-1.5">
-                <Label className="text-gray-700 font-medium text-sm">{f.label}</Label>
-                <Input
-                  placeholder={f.ph}
-                  value={f.val}
-                  onChange={(e) => f.set(e.target.value)}
-                  className="rounded-xl border-gray-200 focus:border-blue-400"
-                />
-              </div>
-            ))}
+            <div className="space-y-1.5">
+              <Label className="text-gray-700 font-medium text-sm">Nama</Label>
+              <Input
+                placeholder="Nama lengkap kamu"
+                value={nama}
+                onChange={(e) => setNama(e.target.value)}
+                className="rounded-xl border-gray-200 focus:border-blue-400"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-gray-700 font-medium text-sm">Kelas</Label>
+              <Input
+                placeholder="Contoh: XI RPL 1"
+                value={kelas}
+                onChange={(e) => setKelas(e.target.value)}
+                className="rounded-xl border-gray-200 focus:border-blue-400"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-gray-700 font-medium text-sm">Tempat Pengantaran</Label>
+              <Input
+                placeholder="Contoh: Kelas XI RPL 1"
+                value={tempatPengantaran}
+                onChange={(e) => setTempatPengantaran(e.target.value)}
+                className="rounded-xl border-gray-200 focus:border-blue-400"
+              />
+            </div>
             <button
               className="w-full py-3.5 bg-[#1a2744] text-white rounded-xl font-semibold hover:bg-[#243357] active:scale-95 transition-all mt-2"
               onClick={handleCheckout}
