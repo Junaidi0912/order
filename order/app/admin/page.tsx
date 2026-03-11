@@ -1,358 +1,82 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { Menu, Pesanan } from "@/types";
-import PreviewMenu from "@/components/isi/PreviewMenu";
-import StatusBadge from "@/components/isi/StatusBadge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { toast } from "sonner";
-import { LogOut, Plus, Pencil, Trash2, ImageIcon } from "lucide-react";
-import Image from "next/image";
+import { Eye, EyeOff } from "lucide-react";
 
-type FormMenu = {
-  nama: string;
-  harga: string;
-  kategori: string;
-  tersedia: boolean;
-  foto_url: string;
-};
+const NAMA_EVENT = "Bisnis Day 2026";
 
-const formKosong: FormMenu = { nama: "", harga: "", kategori: "", tersedia: true, foto_url: "" };
-
-export default function AdminDashboard() {
+export default function AdminLoginPage() {
   const router = useRouter();
-  const [menuList, setMenuList] = useState<Menu[]>([]);
-  const [pesananList, setPesananList] = useState<Pesanan[]>([]);
-  const [tab, setTab] = useState<"menu" | "riwayat">("menu");
-  const [showForm, setShowForm] = useState(false);
-  const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormMenu>(formKosong);
-  const [fotoFile, setFotoFile] = useState<File | null>(null);
-  const [loadingSave, setLoadingSave] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    async function fetchMenu() {
-      const { data } = await supabase.from("menu").select("*").order("created_at");
-      if (data) setMenuList(data);
-    }
-
-    async function fetchPesanan() {
-      const { data } = await supabase
-        .from("pesanan")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (data) setPesananList(data);
-    }
-
-    fetchMenu();
-    fetchPesanan();
-  }, []);
-
-  async function refreshMenu() {
-    const { data } = await supabase.from("menu").select("*").order("created_at");
-    if (data) setMenuList(data);
-  }
-
-  async function handleLogout() {
-    await supabase.auth.signOut();
-    router.push("/admin");
-  }
-
-  function bukaFormTambah() {
-    setEditId(null);
-    setForm(formKosong);
-    setFotoFile(null);
-    setShowForm(true);
-  }
-
-  function bukaFormEdit(menu: Menu) {
-    setEditId(menu.id);
-    setForm({
-      nama: menu.nama,
-      harga: String(menu.harga),
-      kategori: menu.kategori ?? "",
-      tersedia: menu.tersedia,
-      foto_url: menu.foto_url ?? "",
-    });
-    setFotoFile(null);
-    setShowForm(true);
-  }
-
-  async function uploadFoto(file: File): Promise<string | null> {
-    const ext = file.name.split(".").pop();
-    const fileName = `${Date.now()}.${ext}`;
-    const { error } = await supabase.storage
-      .from("menu-foto")
-      .upload(fileName, file);
-
-    if (error) {
-      console.error("Upload error:", error.message);
-      toast.error(`Gagal upload foto: ${error.message}`);
-      return null;
-    }
-
-    const { data } = supabase.storage.from("menu-foto").getPublicUrl(fileName);
-    return data.publicUrl;
-  }
-
-  async function handleSimpan() {
-    if (!form.nama || !form.harga) {
-      toast.error("Nama dan harga wajib diisi!");
-      return;
-    }
-
-    setLoadingSave(true);
-    let foto_url = form.foto_url;
-
-    if (fotoFile) {
-      const url = await uploadFoto(fotoFile);
-      if (!url) {
-        setLoadingSave(false);
-        return;
-      }
-      foto_url = url;
-    }
-
-    const payload = {
-      nama: form.nama,
-      harga: parseInt(form.harga),
-      kategori: form.kategori,
-      tersedia: form.tersedia,
-      foto_url,
-    };
-
-    if (editId) {
-      const { error } = await supabase.from("menu").update(payload).eq("id", editId);
-      if (error) toast.error("Gagal update menu!");
-      else toast.success("Menu diperbarui!");
-    } else {
-      const { error } = await supabase.from("menu").insert(payload);
-      if (error) toast.error("Gagal tambah menu!");
-      else toast.success("Menu ditambahkan!");
-    }
-
-    setLoadingSave(false);
-    setShowForm(false);
-    refreshMenu();
-  }
-
-  async function handleHapus(id: string) {
-    const { error } = await supabase.from("menu").delete().eq("id", id);
-    if (error) toast.error("Gagal hapus menu!");
-    else {
-      toast.success("Menu dihapus!");
-      refreshMenu();
-    }
-  }
-
-  async function toggleTersedia(menu: Menu) {
-    const { error } = await supabase
-      .from("menu")
-      .update({ tersedia: !menu.tersedia })
-      .eq("id", menu.id);
-    if (!error) refreshMenu();
+  async function handleLogin() {
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) toast.error("Email atau password salah!");
+    else { toast.success("Login berhasil!"); router.push("/admin/dashboard"); }
   }
 
   return (
-    <main className="min-h-screen bg-background">
-      <header className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center justify-between">
-        <h1 className="font-bold text-lg">⚙️ Admin Panel</h1>
-        <div className="flex gap-2">
-          <PreviewMenu menuList={menuList} />
-          <Button variant="ghost" size="sm" onClick={handleLogout}>
-            <LogOut className="w-4 h-4" />
-          </Button>
-        </div>
-      </header>
-
-      <div className="max-w-5xl mx-auto px-4 py-4 space-y-4">
-        {/* Tab */}
-        <div className="flex gap-2">
-          <Button variant={tab === "menu" ? "default" : "outline"} size="sm" onClick={() => setTab("menu")}>
-            Kelola Menu
-          </Button>
-          <Button variant={tab === "riwayat" ? "default" : "outline"} size="sm" onClick={() => setTab("riwayat")}>
-            Riwayat Pesanan
-          </Button>
-        </div>
-
-        {/* Tab Menu */}
-        {tab === "menu" && (
-          <div className="space-y-3">
-            <div className="flex justify-end">
-              <Button size="sm" onClick={bukaFormTambah}>
-                <Plus className="w-4 h-4 mr-1" /> Tambah Menu
-              </Button>
+    <main className="min-h-screen dot-pattern flex items-center justify-center px-4">
+      <div className="w-full max-w-sm">
+        <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
+          <div className="navy-gradient px-6 py-8 text-center">
+            <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-3">
+              <span className="text-3xl">⚙️</span>
             </div>
+            <h1 className="text-white font-bold text-xl">{NAMA_EVENT}</h1>
+            <p className="text-blue-200 text-sm mt-1">Login Admin</p>
+          </div>
 
-            <div className="rounded-md border overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Foto</TableHead>
-                    <TableHead>Nama</TableHead>
-                    <TableHead>Kategori</TableHead>
-                    <TableHead>Harga</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {menuList.map((menu) => (
-                    <TableRow key={menu.id}>
-                      <TableCell>
-                        <div className="relative w-12 h-12 rounded bg-muted overflow-hidden">
-                          {menu.foto_url ? (
-                            <Image src={menu.foto_url} alt={menu.nama} fill className="object-cover" />
-                          ) : (
-                            <ImageIcon className="w-full h-full p-3 text-muted-foreground" />
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-medium">{menu.nama}</TableCell>
-                      <TableCell>{menu.kategori}</TableCell>
-                      <TableCell>Rp {menu.harga.toLocaleString("id-ID")}</TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={menu.tersedia ? "default" : "secondary"}
-                          className="cursor-pointer"
-                          onClick={() => toggleTersedia(menu)}
-                        >
-                          {menu.tersedia ? "Tersedia" : "Nonaktif"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => bukaFormEdit(menu)}>
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => handleHapus(menu.id)}>
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+          <div className="px-6 py-6 space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-gray-700 font-medium text-sm">Email</Label>
+              <Input
+                type="email"
+                placeholder="admin@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="rounded-xl border-gray-200"
+              />
             </div>
+            <div className="space-y-1.5">
+              <Label className="text-gray-700 font-medium text-sm">Password</Label>
+              <div className="relative">
+                <Input
+                  type={showPass ? "text" : "password"}
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleLogin()}
+                  className="rounded-xl border-gray-200 pr-10"
+                />
+                <button
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  onClick={() => setShowPass(!showPass)}
+                >
+                  {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+            <button
+              className="w-full py-3 bg-[#1a2744] text-white rounded-xl font-semibold hover:bg-[#243357] active:scale-95 transition-all mt-2"
+              onClick={handleLogin}
+              disabled={loading}
+            >
+              {loading ? "Memproses..." : "Login →"}
+            </button>
           </div>
-        )}
-
-        {/* Tab Riwayat */}
-        {tab === "riwayat" && (
-          <div className="rounded-md border overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Waktu</TableHead>
-                  <TableHead>Nama</TableHead>
-                  <TableHead>Kelas</TableHead>
-                  <TableHead>Menu</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {pesananList.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                      {new Date(p.created_at).toLocaleString("id-ID")}
-                    </TableCell>
-                    <TableCell>{p.nama_pelanggan}</TableCell>
-                    <TableCell>{p.kelas}</TableCell>
-                    <TableCell>
-                      <ul className="text-sm space-y-0.5">
-                        {p.items.map((item, i) => (
-                          <li key={i}>{item.menu.nama} x{item.jumlah}</li>
-                        ))}
-                      </ul>
-                    </TableCell>
-                    <TableCell className="font-bold whitespace-nowrap">
-                      Rp {p.total_harga.toLocaleString("id-ID")}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge status={p.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+        </div>
       </div>
-
-      {/* Dialog Form Menu */}
-      <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{editId ? "Edit Menu" : "Tambah Menu"}</DialogTitle>
-            <DialogDescription>
-              {editId ? "Ubah informasi menu yang sudah ada" : "Isi informasi menu baru"}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label>Nama Menu</Label>
-              <Input value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} placeholder="Contoh: Mie Ayam" />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Harga (Rp)</Label>
-              <Input type="number" value={form.harga} onChange={(e) => setForm({ ...form, harga: e.target.value })} placeholder="Contoh: 15000" />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Kategori</Label>
-              <Input value={form.kategori} onChange={(e) => setForm({ ...form, kategori: e.target.value })} placeholder="Contoh: Makanan" />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Foto Menu</Label>
-              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => setFotoFile(e.target.files?.[0] ?? null)} />
-              <Button type="button" variant="outline" className="w-full" onClick={() => fileRef.current?.click()}>
-                <ImageIcon className="w-4 h-4 mr-2" />
-                {fotoFile ? fotoFile.name : "Pilih Foto"}
-              </Button>
-              {(fotoFile || form.foto_url) && (
-                <div className="relative w-full h-32 rounded bg-muted overflow-hidden">
-                  <Image
-                    src={fotoFile ? URL.createObjectURL(fotoFile) : form.foto_url}
-                    alt="preview"
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setShowForm(false)}>Batal</Button>
-            <Button onClick={handleSimpan} disabled={loadingSave}>
-              {loadingSave ? "Menyimpan..." : "Simpan"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </main>
   );
 }

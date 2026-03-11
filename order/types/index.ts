@@ -9,8 +9,10 @@ export type Menu = {
   nama: string;
   harga: number;
   kategori: string;
+  jenis: "makanan" | "minuman";
   foto_url: string | null;
   tersedia: boolean;
+  stok: number;
   created_at: string;
 };
 
@@ -25,6 +27,8 @@ export type Pesanan = {
   id: string;
   nama_pelanggan: string;
   kelas: string;
+  nomor_wa: string;
+  tempat_pengantaran: string;
   items: ItemKeranjang[];
   total_harga: number;
   status: StatusPesanan;
