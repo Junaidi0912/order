@@ -21,7 +21,6 @@ export default function OrderPage() {
   const [keranjang, setKeranjang] = useState<ItemKeranjang[]>([]);
   const [nama, setNama] = useState("");
   const [kelas, setKelas] = useState("");
-  const [nomorWa, setNomorWa] = useState("");
   const [tempatPengantaran, setTempatPengantaran] = useState("");
   const [search, setSearch] = useState("");
   const [jenisAktif, setJenisAktif] = useState("Semua");
@@ -127,7 +126,6 @@ export default function OrderPage() {
     setKeranjang([]);
     setNama("");
     setKelas("");
-    setNomorWa("");
     setTempatPengantaran("");
     setShowKonfirmasi(false);
   }
