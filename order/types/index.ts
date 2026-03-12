@@ -1,14 +1,7 @@
-export type Kategori = {
-  id: string;
-  nama: string;
-  created_at: string;
-};
-
 export type Menu = {
   id: string;
   nama: string;
   harga: number;
-  kategori: string;
   jenis: "makanan" | "minuman";
   foto_url: string | null;
   tersedia: boolean;

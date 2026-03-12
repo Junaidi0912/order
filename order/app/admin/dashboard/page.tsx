@@ -8,7 +8,6 @@ import PreviewMenu from "@/components/isi/PreviewMenu";
 import StatusBadge from "@/components/isi/StatusBadge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
@@ -26,10 +25,17 @@ import Image from "next/image";
 const NAMA_EVENT = "Bisnis Day 2026";
 
 type FormMenu = {
-  nama: string; harga: string; kategori: string;
-  jenis: "makanan" | "minuman"; tersedia: boolean; stok: string; foto_url: string;
+  nama: string;
+  harga: string;
+  jenis: "makanan" | "minuman";
+  tersedia: boolean;
+  stok: string;
+  foto_url: string;
 };
-const formKosong: FormMenu = { nama: "", harga: "", kategori: "", jenis: "makanan", tersedia: true, stok: "0", foto_url: "" };
+
+const formKosong: FormMenu = {
+  nama: "", harga: "", jenis: "makanan", tersedia: true, stok: "0", foto_url: "",
+};
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -52,7 +58,8 @@ export default function AdminDashboard() {
       const { data } = await supabase.from("pesanan").select("*").order("created_at", { ascending: false });
       if (data) setPesananList(data);
     }
-    fetchMenu(); fetchPesanan();
+    fetchMenu();
+    fetchPesanan();
   }, []);
 
   async function refreshMenu() {
@@ -84,9 +91,12 @@ export default function AdminDashboard() {
       foto_url = url;
     }
     const payload = {
-      nama: form.nama, harga: parseInt(form.harga),
-      kategori: form.kategori, jenis: form.jenis,
-      tersedia: form.tersedia, stok: parseInt(form.stok) || 0, foto_url,
+      nama: form.nama,
+      harga: parseInt(form.harga),
+      jenis: form.jenis,
+      tersedia: form.tersedia,
+      stok: parseInt(form.stok) || 0,
+      foto_url,
     };
     if (editId) {
       const { error } = await supabase.from("menu").update(payload).eq("id", editId);
@@ -95,7 +105,9 @@ export default function AdminDashboard() {
       const { error } = await supabase.from("menu").insert(payload);
       if (error) toast.error("Gagal tambah menu!"); else toast.success("Menu ditambahkan!");
     }
-    setLoadingSave(false); setShowForm(false); refreshMenu();
+    setLoadingSave(false);
+    setShowForm(false);
+    refreshMenu();
   }
 
   async function handleHapus(id: string) {
@@ -163,7 +175,7 @@ export default function AdminDashboard() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gray-50 border-b border-gray-100">
-                    {["Foto", "Nama", "Jenis", "Kategori", "Harga", "Stok", "Status", "Aksi"].map((h) => (
+                    {["Foto", "Nama", "Jenis", "Harga", "Stok", "Status", "Aksi"].map((h) => (
                       <TableHead key={h} className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</TableHead>
                     ))}
                   </TableRow>
@@ -185,7 +197,6 @@ export default function AdminDashboard() {
                           {menu.jenis === "minuman" ? "🥤" : "🍱"} {menu.jenis}
                         </span>
                       </TableCell>
-                      <TableCell className="text-gray-600">{menu.kategori}</TableCell>
                       <TableCell className="font-semibold text-blue-600">Rp {menu.harga.toLocaleString("id-ID")}</TableCell>
                       <TableCell>
                         <span className={`font-bold text-sm ${menu.stok <= 5 ? "text-red-500" : "text-gray-700"}`}>
@@ -208,8 +219,16 @@ export default function AdminDashboard() {
                             className="w-8 h-8 rounded-lg bg-blue-50 text-blue-500 hover:bg-blue-100 flex items-center justify-center transition-all"
                             onClick={() => {
                               setEditId(menu.id);
-                              setForm({ nama: menu.nama, harga: String(menu.harga), kategori: menu.kategori ?? "", jenis: menu.jenis ?? "makanan", tersedia: menu.tersedia, stok: String(menu.stok ?? 0), foto_url: menu.foto_url ?? "" });
-                              setFotoFile(null); setShowForm(true);
+                              setForm({
+                                nama: menu.nama,
+                                harga: String(menu.harga),
+                                jenis: menu.jenis ?? "makanan",
+                                tersedia: menu.tersedia,
+                                stok: String(menu.stok ?? 0),
+                                foto_url: menu.foto_url ?? "",
+                              });
+                              setFotoFile(null);
+                              setShowForm(true);
                             }}
                           >
                             <Pencil className="w-4 h-4" />
@@ -236,7 +255,7 @@ export default function AdminDashboard() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-gray-50">
-                  {["Waktu", "Nama", "Kelas", "No. WA", "Tempat", "Menu", "Total", "Status"].map((h) => (
+                  {["Waktu", "Nama", "Kelas", "Tempat", "Menu", "Total", "Status"].map((h) => (
                     <TableHead key={h} className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</TableHead>
                   ))}
                 </TableRow>
@@ -249,7 +268,6 @@ export default function AdminDashboard() {
                     </TableCell>
                     <TableCell className="font-semibold text-gray-800">{p.nama_pelanggan}</TableCell>
                     <TableCell className="text-gray-600">{p.kelas}</TableCell>
-                    <TableCell className="text-gray-600">{p.nomor_wa}</TableCell>
                     <TableCell className="text-gray-600">{p.tempat_pengantaran}</TableCell>
                     <TableCell>
                       <ul className="text-sm space-y-0.5">
@@ -280,7 +298,12 @@ export default function AdminDashboard() {
           <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-gray-700">Nama Menu</Label>
-              <Input value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} placeholder="Contoh: Mie Ayam" className="rounded-xl" />
+              <Input
+                value={form.nama}
+                onChange={(e) => setForm({ ...form, nama: e.target.value })}
+                placeholder="Contoh: Mie Ayam"
+                className="rounded-xl"
+              />
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-gray-700">Jenis</Label>
@@ -292,18 +315,26 @@ export default function AdminDashboard() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-gray-700">Kategori</Label>
-              <Input value={form.kategori} onChange={(e) => setForm({ ...form, kategori: e.target.value })} placeholder="Contoh: Mie, Nasi, Jus" className="rounded-xl" />
-            </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label className="text-sm font-medium text-gray-700">Harga (Rp)</Label>
-                <Input type="number" value={form.harga} onChange={(e) => setForm({ ...form, harga: e.target.value })} placeholder="15000" className="rounded-xl" />
+                <Input
+                  type="number"
+                  value={form.harga}
+                  onChange={(e) => setForm({ ...form, harga: e.target.value })}
+                  placeholder="15000"
+                  className="rounded-xl"
+                />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-sm font-medium text-gray-700">Stok</Label>
-                <Input type="number" value={form.stok} onChange={(e) => setForm({ ...form, stok: e.target.value })} placeholder="50" className="rounded-xl" />
+                <Input
+                  type="number"
+                  value={form.stok}
+                  onChange={(e) => setForm({ ...form, stok: e.target.value })}
+                  placeholder="50"
+                  className="rounded-xl"
+                />
               </div>
             </div>
             <div className="space-y-1.5">
@@ -319,7 +350,12 @@ export default function AdminDashboard() {
               </button>
               {(fotoFile || form.foto_url) && (
                 <div className="relative w-full h-32 rounded-xl bg-gray-100 overflow-hidden">
-                  <Image src={fotoFile ? URL.createObjectURL(fotoFile) : form.foto_url} alt="preview" fill className="object-cover" />
+                  <Image
+                    src={fotoFile ? URL.createObjectURL(fotoFile) : form.foto_url}
+                    alt="preview"
+                    fill
+                    className="object-cover"
+                  />
                 </div>
               )}
             </div>

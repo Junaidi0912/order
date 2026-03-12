@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { Search, ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 
 // ── Ganti sesuai kebutuhan ──
-const NAMA_EVENT = "....";
+const NAMA_EVENT = "Bisnis Day 2026";
 const NAMA_SEKOLAH = "SMAN 1 TANJUNG";
 // ────────────────────────────
 
@@ -24,7 +24,6 @@ export default function OrderPage() {
   const [tempatPengantaran, setTempatPengantaran] = useState("");
   const [search, setSearch] = useState("");
   const [jenisAktif, setJenisAktif] = useState("Semua");
-  const [kategoriAktif, setKategoriAktif] = useState("Semua");
   const [showForm, setShowForm] = useState(false);
   const [showKonfirmasi, setShowKonfirmasi] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,13 +47,11 @@ export default function OrderPage() {
 
   const totalItem = keranjang.reduce((acc, i) => acc + i.jumlah, 0);
   const totalHarga = keranjang.reduce((acc, i) => acc + i.menu.harga * i.jumlah, 0);
-  const kategoriList = ["Semua", ...Array.from(new Set(menuList.map((m) => m.kategori).filter(Boolean)))];
 
   const menuFiltered = menuList.filter((m) => {
     const cocokJenis = jenisAktif === "Semua" || m.jenis === jenisAktif;
-    const cocokKategori = kategoriAktif === "Semua" || m.kategori === kategoriAktif;
     const cocokSearch = m.nama.toLowerCase().includes(search.toLowerCase());
-    return cocokJenis && cocokKategori && cocokSearch;
+    return cocokJenis && cocokSearch;
   });
 
   function tambah(menu: Menu) {
@@ -185,23 +182,6 @@ export default function OrderPage() {
           ))}
         </div>
 
-        {/* Filter Kategori */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {kategoriList.map((k) => (
-            <button
-              key={k}
-              onClick={() => setKategoriAktif(k)}
-              className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
-                kategoriAktif === k
-                  ? "bg-blue-500 text-white"
-                  : "bg-white text-gray-400 border border-gray-200"
-              }`}
-            >
-              {k}
-            </button>
-          ))}
-        </div>
-
         {/* Grid Menu */}
         {menuFiltered.length === 0 ? (
           <div className="text-center py-16">
@@ -302,7 +282,7 @@ export default function OrderPage() {
             <div className="space-y-1.5">
               <Label className="text-gray-700 font-medium text-sm">Tempat Pengantaran</Label>
               <Input
-                placeholder="Contoh: Di depan kelas XI MIPA 5"
+                placeholder="Contoh: Kelas Di depan kelas XI MIPA 5"
                 value={tempatPengantaran}
                 onChange={(e) => setTempatPengantaran(e.target.value)}
                 className="rounded-xl border-gray-200 focus:border-blue-400"
