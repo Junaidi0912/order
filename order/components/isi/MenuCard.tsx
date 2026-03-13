@@ -69,12 +69,7 @@ export default function MenuCard({ menu, keranjang, onTambah, onKurang }: Props)
 
       {/* Info */}
       <div className="p-3 flex flex-col gap-2 flex-1">
-        <div>
-          <p className="font-semibold text-sm leading-tight text-gray-800 truncate">{menu.nama}</p>
-          {menu.kategori && (
-            <p className="text-xs text-gray-400 mt-0.5 truncate">{menu.kategori}</p>
-          )}
-        </div>
+        
 
         <p className="font-bold text-sm text-blue-600">
           Rp {menu.harga.toLocaleString("id-ID")}
