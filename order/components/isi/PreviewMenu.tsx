@@ -36,11 +36,7 @@ export default function PreviewMenu({ menuList }: Props) {
                   </div>
                 )}
               </div>
-              <div className="p-2">
-                <p className="text-xs font-semibold truncate text-gray-800">{menu.nama}</p>
-                <p className="text-xs text-gray-400">{menu.kategori}</p>
-                <p className="text-xs font-bold text-blue-600 mt-1">Rp {menu.harga.toLocaleString("id-ID")}</p>
-              </div>
+              
             </div>
           ))}
         </div>
