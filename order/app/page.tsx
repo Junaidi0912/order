@@ -12,8 +12,8 @@ import { toast } from "sonner";
 import { Search, ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 
 // ── Ganti sesuai kebutuhan ──
-const NAMA_EVENT = "Bisnis Day 2026";
-const NAMA_SEKOLAH = "SMAN 1 TANJUNG";
+const NAMA_EVENT = "PEMESANAN MENU";
+
 // ────────────────────────────
 
 export default function OrderPage() {
@@ -131,7 +131,7 @@ export default function OrderPage() {
         <div className="relative max-w-2xl mx-auto">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-blue-300 text-xs font-medium uppercase tracking-widest mb-1">{NAMA_SEKOLAH}</p>
+             
               <h1 className="text-2xl font-extrabold">{NAMA_EVENT}</h1>
               <p className="text-blue-200 text-sm mt-1">Pilih menu favoritmu 🍽️</p>
             </div>
@@ -271,7 +271,7 @@ export default function OrderPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-gray-700 font-medium text-sm">Kelas</Label>
+              <Label className="text-gray-700 font-medium text-sm">Kelas/Instansi</Label>
               <Input
                 placeholder="Contoh: XI MIPA 5"
                 value={kelas}
