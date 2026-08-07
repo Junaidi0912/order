@@ -3,7 +3,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: "Pemesanan Menu",
+  title: "Mifive Kitchen",
   description: "Aplikasi pemesanan menu digital",
   manifest: "/manifest.json",
   appleWebApp: {
