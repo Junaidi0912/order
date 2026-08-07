@@ -12,20 +12,38 @@ import { toast } from "sonner";
 import { Search, ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 
 // ── Ganti sesuai kebutuhan ──
-const NAMA_EVENT = "PEMESANAN MENU";
+const NAMA_EVENT = "Bisnis Day 2026";
+const NAMA_SEKOLAH = "SMK Negeri 1";
 
-// ────────────────────────────
+// ── Tambah/hapus kelas di sini ──
+const DAFTAR_KELAS = [
+  "X RPL 1",
+  "X RPL 2",
+  "XI RPL 1",
+  "XI RPL 2",
+  "XII RPL 1",
+  "XII RPL 2",
+  "X TKJ 1",
+  "X TKJ 2",
+  "XI TKJ 1",
+  "XII TKJ 1",
+  "X MM 1",
+  "XI MM 1",
+  "XII MM 1",
+];
+// ────────────────────────────────
 
 export default function OrderPage() {
   const [menuList, setMenuList] = useState<Menu[]>([]);
   const [keranjang, setKeranjang] = useState<ItemKeranjang[]>([]);
   const [nama, setNama] = useState("");
   const [kelas, setKelas] = useState("");
-  const [tempatPengantaran, setTempatPengantaran] = useState("");
+  const [nomorWa, setNomorWa] = useState("");
   const [search, setSearch] = useState("");
   const [jenisAktif, setJenisAktif] = useState("Semua");
   const [showForm, setShowForm] = useState(false);
   const [showKonfirmasi, setShowKonfirmasi] = useState(false);
+  const [sudahCek, setSudahCek] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -76,12 +94,16 @@ export default function OrderPage() {
 
   function handleLanjut() {
     if (keranjang.length === 0) { toast.error("Pilih menu dulu!"); return; }
+    setSudahCek(false);
     setShowForm(true);
   }
 
   function handleCheckout() {
-    if (!nama.trim() || !kelas.trim() || !tempatPengantaran.trim()) {
+    if (!nama.trim() || !kelas || !nomorWa.trim()) {
       toast.error("Semua field wajib diisi!"); return;
+    }
+    if (!sudahCek) {
+      toast.error("Centang konfirmasi pesanan dulu!"); return;
     }
     setShowForm(false);
     setShowKonfirmasi(true);
@@ -93,8 +115,8 @@ export default function OrderPage() {
     const { error } = await supabase.from("pesanan").insert({
       nama_pelanggan: nama,
       kelas,
-      nomor_wa: "",
-      tempat_pengantaran: tempatPengantaran,
+      nomor_wa: nomorWa,
+      tempat_pengantaran: "",
       items: keranjang,
       total_harga: totalHarga,
       status: "baru",
@@ -117,7 +139,8 @@ export default function OrderPage() {
     setKeranjang([]);
     setNama("");
     setKelas("");
-    setTempatPengantaran("");
+    setNomorWa("");
+    setSudahCek(false);
     setShowKonfirmasi(false);
   }
 
@@ -131,7 +154,7 @@ export default function OrderPage() {
         <div className="relative max-w-2xl mx-auto">
           <div className="flex items-start justify-between mb-4">
             <div>
-             
+              <p className="text-blue-300 text-xs font-medium uppercase tracking-widest mb-1">{NAMA_SEKOLAH}</p>
               <h1 className="text-2xl font-extrabold">{NAMA_EVENT}</h1>
               <p className="text-blue-200 text-sm mt-1">Pilih menu favoritmu 🍽️</p>
             </div>
@@ -259,8 +282,8 @@ export default function OrderPage() {
             </div>
           </div>
 
-          {/* Form */}
-          <div className="space-y-3">
+          {/* Form — max-w biar tidak terlalu lebar */}
+          <div className="space-y-3 max-w-md mx-auto">
             <div className="space-y-1.5">
               <Label className="text-gray-700 font-medium text-sm">Nama</Label>
               <Input
@@ -270,26 +293,63 @@ export default function OrderPage() {
                 className="rounded-xl border-gray-200 focus:border-blue-400"
               />
             </div>
+
+            {/* Dropdown Kelas */}
             <div className="space-y-1.5">
-              <Label className="text-gray-700 font-medium text-sm">Kelas/Instansi</Label>
-              <Input
-                placeholder="Contoh: XI MIPA 5"
+              <Label className="text-gray-700 font-medium text-sm">Kelas</Label>
+              <select
                 value={kelas}
                 onChange={(e) => setKelas(e.target.value)}
-                className="rounded-xl border-gray-200 focus:border-blue-400"
-              />
+                className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-blue-400 transition-all"
+              >
+                <option value="" disabled>Pilih kelas kamu</option>
+                {DAFTAR_KELAS.map((k) => (
+                  <option key={k} value={k}>{k}</option>
+                ))}
+              </select>
             </div>
+
             <div className="space-y-1.5">
-              <Label className="text-gray-700 font-medium text-sm">Tempat Pengantaran</Label>
+              <Label className="text-gray-700 font-medium text-sm">Nomor WhatsApp</Label>
               <Input
-                placeholder="Contoh: Kelas Di depan kelas XI MIPA 5"
-                value={tempatPengantaran}
-                onChange={(e) => setTempatPengantaran(e.target.value)}
+                placeholder="Contoh: 08123456789"
+                type="tel"
+                value={nomorWa}
+                onChange={(e) => setNomorWa(e.target.value)}
                 className="rounded-xl border-gray-200 focus:border-blue-400"
               />
             </div>
+
+            {/* Checkbox Konfirmasi */}
+            <label className="flex items-start gap-3 cursor-pointer group mt-2">
+              <div className="relative mt-0.5 shrink-0">
+                <input
+                  type="checkbox"
+                  checked={sudahCek}
+                  onChange={(e) => setSudahCek(e.target.checked)}
+                  className="sr-only"
+                />
+                <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${
+                  sudahCek ? "bg-[#1a2744] border-[#1a2744]" : "border-gray-300 group-hover:border-blue-400"
+                }`}>
+                  {sudahCek && (
+                    <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  )}
+                </div>
+              </div>
+              <span className="text-sm text-gray-600 leading-snug">
+                Saya sudah memastikan pesanan saya benar
+              </span>
+            </label>
+
             <button
-              className="w-full py-3.5 bg-[#1a2744] text-white rounded-xl font-semibold hover:bg-[#243357] active:scale-95 transition-all mt-2"
+              className={`w-full py-3.5 rounded-xl font-semibold transition-all mt-2 ${
+                sudahCek
+                  ? "bg-[#1a2744] text-white hover:bg-[#243357] active:scale-95"
+                  : "bg-gray-100 text-gray-400 cursor-not-allowed"
+              }`}
               onClick={handleCheckout}
             >
               Lanjut ke Konfirmasi →
