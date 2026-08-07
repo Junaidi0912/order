@@ -12,8 +12,7 @@ import { toast } from "sonner";
 import { Search, ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 
 // ── Ganti sesuai kebutuhan ──
-const NAMA_EVENT = "Bisnis Day 2026";
-const NAMA_SEKOLAH = "SMK Negeri 1";
+const NAMA_EVENT = "Pemesanan Menu";
 
 // ── Tambah/hapus kelas di sini ──
 const DAFTAR_KELAS = [
@@ -168,7 +167,7 @@ export default function OrderPage() {
         <div className="relative max-w-2xl mx-auto">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-blue-300 text-xs font-medium uppercase tracking-widest mb-1">{NAMA_SEKOLAH}</p>
+              
               <h1 className="text-2xl font-extrabold">{NAMA_EVENT}</h1>
               <p className="text-blue-200 text-sm mt-1">Pilih menu favoritmu 🍽️</p>
             </div>
