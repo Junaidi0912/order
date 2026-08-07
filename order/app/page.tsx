@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { Search, ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 
 // ── Ganti sesuai kebutuhan ──
-const NAMA_EVENT = "Pemesanan Menu";
+const NAMA_EVENT = "Mifive Kitchen";
 
 // ── Tambah/hapus kelas di sini ──
 const DAFTAR_KELAS = [
