@@ -113,12 +113,12 @@ export default function PesananPage() {
   return (
     <main className="min-h-screen dot-pattern">
       {/* Header */}
-      <header className="navy-gradient text-white px-4 pt-6 pb-5 relative overflow-hidden">
-        <div className="absolute -top-6 -right-6 w-24 h-24 bg-white/5 rounded-full" />
+      <header className="ocean-gradient text-white px-4 pt-6 pb-5 relative overflow-hidden shadow-lg border-b border-sky-950">
+        <div className="absolute -top-6 -right-6 w-24 h-24 bg-white/10 rounded-full blur-md" />
         <div className="max-w-5xl mx-auto flex items-center justify-between relative">
           <div>
-            <p className="text-blue-300 text-xs uppercase tracking-widest font-medium">{NAMA_EVENT}</p>
-            <h1 className="text-xl font-bold mt-0.5">📋 Pesanan Masuk</h1>
+            <p className="text-sky-300 text-xs uppercase tracking-widest font-bold">{NAMA_EVENT}</p>
+            <h1 className="text-xl font-black mt-0.5 tracking-tight flex items-center gap-2">🌊 📋 Pesanan Masuk</h1>
           </div>
           <div className="flex gap-2">
             <button
@@ -137,38 +137,38 @@ export default function PesananPage() {
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 py-4 space-y-4">
+      <div className="max-w-5xl mx-auto px-4 py-5 space-y-5">
         {/* Summary Cards */}
         <div className="grid grid-cols-3 gap-3">
           {[
             {
-              icon: <Clock className="w-5 h-5 text-red-500" />,
+              icon: <Clock className="w-5 h-5 text-rose-500 animate-pulse" />,
               label: "Pesanan Baru",
               val: pesananBaru,
-              color: "text-red-500",
+              color: "text-rose-500",
               isText: false,
             },
             {
-              icon: <ShoppingBag className="w-5 h-5 text-blue-500" />,
+              icon: <ShoppingBag className="w-5 h-5 text-sky-500" />,
               label: "Total Pesanan",
               val: pesanan.length,
-              color: "text-[#1a2744]",
+              color: "text-sky-900",
               isText: false,
             },
             {
-              icon: <TrendingUp className="w-5 h-5 text-green-500" />,
+              icon: <TrendingUp className="w-5 h-5 text-emerald-500" />,
               label: "Pendapatan",
               val: `Rp ${totalPendapatan.toLocaleString("id-ID")}`,
-              color: "text-green-600",
+              color: "text-emerald-600",
               isText: true,
             },
           ].map((s, i) => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-100 p-3 shadow-sm">
+            <div key={i} className="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm">
               <div className="flex items-center gap-2 mb-1">
                 {s.icon}
-                <p className="text-xs text-gray-400">{s.label}</p>
+                <p className="text-xs text-slate-400 font-semibold">{s.label}</p>
               </div>
-              <p className={`font-bold ${s.isText ? "text-sm" : "text-2xl"} ${s.color}`}>
+              <p className={`font-black ${s.isText ? "text-sm md:text-base" : "text-2xl"} ${s.color}`}>
                 {s.val}
               </p>
             </div>
@@ -181,10 +181,10 @@ export default function PesananPage() {
             <button
               key={f.val}
               onClick={() => setFilter(f.val)}
-              className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`px-4 py-1.5 rounded-full text-sm font-bold tracking-wide whitespace-nowrap transition-all ${
                 filter === f.val
-                  ? "bg-[#1a2744] text-white shadow-md"
-                  : "bg-white text-gray-500 border border-gray-200"
+                  ? "bg-primary text-primary-foreground shadow-md"
+                  : "bg-white text-sky-850 border border-slate-200 hover:bg-sky-50/50 shadow-sm"
               }`}
             >
               {f.label}

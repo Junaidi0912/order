@@ -7,6 +7,7 @@ export type Menu = {
   tersedia: boolean;
   stok: number;
   created_at: string;
+  deskripsi: string | null;
 };
 
 export type ItemKeranjang = {

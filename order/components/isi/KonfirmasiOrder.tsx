@@ -34,42 +34,42 @@ export default function KonfirmasiOrder({
 }: Props) {
   return (
     <Dialog open={open} onOpenChange={onCancel}>
-      <DialogContent>
+      <DialogContent className="rounded-2xl max-w-sm">
         <DialogHeader>
-          <DialogTitle>Konfirmasi Pesanan</DialogTitle>
-          <DialogDescription>
-            Periksa kembali pesanan sebelum dikonfirmasi
+          <DialogTitle className="text-primary font-black text-lg flex items-center gap-2">🌊 Konfirmasi Pesanan</DialogTitle>
+          <DialogDescription className="text-slate-500">
+            Periksa kembali detail pesanan Anda sebelum dikonfirmasi
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 text-sm">
-          <div className="space-y-1">
-            <p><span className="text-muted-foreground">Nama:</span> <strong>{nama}</strong></p>
-            <p><span className="text-muted-foreground">Kelas:</span> <strong>{kelas}</strong></p>
+        <div className="space-y-4 text-sm py-2">
+          <div className="space-y-1 bg-sky-50/50 p-3 rounded-xl border border-sky-100/50">
+            <p className="text-slate-600"><span className="font-semibold text-slate-500">Nama:</span> <strong className="text-slate-900">{nama}</strong></p>
+            <p className="text-slate-600"><span className="font-semibold text-slate-500">Kelas / Bagian:</span> <strong className="text-slate-900">{kelas}</strong></p>
           </div>
 
-          <div className="border rounded-md divide-y">
+          <div className="border border-sky-100 rounded-xl divide-y divide-sky-50 overflow-hidden bg-white shadow-sm">
             {keranjang.map((item) => (
-              <div key={item.menu.id} className="flex justify-between px-3 py-2">
-                <span>{item.menu.nama} x{item.jumlah}</span>
-                <span className="font-medium">
+              <div key={item.menu.id} className="flex justify-between px-4 py-2.5 text-xs md:text-sm">
+                <span className="text-slate-700 font-medium">{item.menu.nama} <span className="text-sky-600 font-bold">×{item.jumlah}</span></span>
+                <span className="font-bold text-slate-900">
                   Rp {(item.menu.harga * item.jumlah).toLocaleString("id-ID")}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="flex justify-between font-bold text-base border-t pt-2">
-            <span>Total</span>
+          <div className="flex justify-between font-black text-base border-t border-sky-100 pt-3 text-sky-800">
+            <span>Total Pembayaran</span>
             <span>Rp {totalHarga.toLocaleString("id-ID")}</span>
           </div>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onCancel} disabled={loading}>
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" className="rounded-xl font-bold border-slate-200" onClick={onCancel} disabled={loading}>
             Batal
           </Button>
-          <Button onClick={onConfirm} disabled={loading}>
+          <Button className="rounded-xl font-bold" onClick={onConfirm} disabled={loading}>
             {loading ? "Memproses..." : "Konfirmasi Pesanan"}
           </Button>
         </DialogFooter>

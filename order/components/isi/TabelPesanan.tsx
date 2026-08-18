@@ -77,16 +77,16 @@ export default function TabelPesanan({ pesanan, onStatusChange, onHapus }: Props
           </TableHeader>
           <TableBody>
             {pesanan.map((p) => (
-              <TableRow key={p.id} className="hover:bg-blue-50/30 transition-colors border-b border-gray-50">
+              <TableRow key={p.id} className="hover:bg-sky-50/30 transition-colors border-b border-slate-50">
                 {/* Waktu — tanggal + jam lengkap */}
-                <TableCell className="text-xs text-gray-400 whitespace-nowrap">
+                <TableCell className="text-xs text-slate-400 whitespace-nowrap">
                   {formatWaktu(p.created_at)}
                 </TableCell>
 
                 {/* Nama + ikon WA */}
                 <TableCell>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-gray-800 whitespace-nowrap">{p.nama_pelanggan}</span>
+                    <span className="font-semibold text-slate-800 whitespace-nowrap">{p.nama_pelanggan}</span>
                     {p.nomor_wa && (
                       <a
                         href={`https://wa.me/62${p.nomor_wa.replace(/^0/, "")}?text=${formatPesanWA(p)}`}
@@ -103,22 +103,22 @@ export default function TabelPesanan({ pesanan, onStatusChange, onHapus }: Props
                   </div>
                 </TableCell>
 
-                <TableCell className="text-gray-600">{p.kelas}</TableCell>
+                <TableCell className="text-slate-650">{p.kelas}</TableCell>
                 <TableCell>
                   <ul className="text-sm space-y-0.5">
                     {p.items.map((item, i) => (
-                      <li key={i} className="text-gray-600">
-                        {item.menu.nama} <span className="text-blue-500 font-medium">×{item.jumlah}</span>
+                      <li key={i} className="text-slate-650">
+                        {item.menu.nama} <span className="text-sky-600 font-bold">×{item.jumlah}</span>
                       </li>
                     ))}
                   </ul>
                 </TableCell>
-                <TableCell className="font-bold text-blue-600 whitespace-nowrap">
+                <TableCell className="font-bold text-sky-700 whitespace-nowrap">
                   Rp {p.total_harga.toLocaleString("id-ID")}
                 </TableCell>
                 <TableCell>
                   <Select value={p.status} onValueChange={(val) => onStatusChange(p.id, val as StatusPesanan)}>
-                    <SelectTrigger className="w-32 h-8 border-gray-200">
+                    <SelectTrigger className="w-32 h-8 border-slate-200 focus:ring-sky-400">
                       <SelectValue><StatusBadge status={p.status} /></SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -146,7 +146,7 @@ export default function TabelPesanan({ pesanan, onStatusChange, onHapus }: Props
       <Dialog open={!!konfirmasiId} onOpenChange={() => setKonfirmasiId(null)}>
         <DialogContent className="rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-[#1a2744]">Hapus Pesanan?</DialogTitle>
+            <DialogTitle className="text-primary font-bold">Hapus Pesanan?</DialogTitle>
             <DialogDescription>
               Pesanan ini akan dihapus permanen dan tidak bisa dikembalikan.
             </DialogDescription>

@@ -15,14 +15,14 @@ export default function PreviewMenu({ menuList }: Props) {
           <Eye className="w-4 h-4" /> Preview
         </button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto bg-[#f8f9fc]">
+      <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto bg-sky-50/50">
         <SheetHeader className="mb-4">
-          <SheetTitle className="text-[#1a2744]">Preview Tampilan Menu</SheetTitle>
+          <SheetTitle className="text-primary font-bold">🌊 Preview Tampilan Menu</SheetTitle>
         </SheetHeader>
         <div className="grid grid-cols-2 gap-3">
           {menuList.map((menu) => (
-            <div key={menu.id} className={`bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm ${!menu.tersedia ? "opacity-50" : ""}`}>
-              <div className="relative h-24 bg-gray-100">
+            <div key={menu.id} className={`bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm ${!menu.tersedia ? "opacity-50" : ""}`}>
+              <div className="relative h-24 bg-slate-100">
                 {menu.foto_url ? (
                   <Image src={menu.foto_url} alt={menu.nama} fill className="object-cover" />
                 ) : (
@@ -36,7 +36,13 @@ export default function PreviewMenu({ menuList }: Props) {
                   </div>
                 )}
               </div>
-              
+              <div className="p-2 flex flex-col gap-0.5">
+                <h4 className="font-bold text-slate-800 text-xs line-clamp-1">{menu.nama}</h4>
+                {menu.deskripsi && (
+                  <p className="text-[10px] text-slate-400 line-clamp-2 mt-0.5 leading-tight">{menu.deskripsi}</p>
+                )}
+                <p className="text-xs font-bold text-sky-700 mt-1">Rp {menu.harga.toLocaleString("id-ID")}</p>
+              </div>
             </div>
           ))}
         </div>

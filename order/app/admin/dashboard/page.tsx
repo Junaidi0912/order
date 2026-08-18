@@ -31,10 +31,11 @@ type FormMenu = {
   tersedia: boolean;
   stok: string;
   foto_url: string;
+  deskripsi: string;
 };
 
 const formKosong: FormMenu = {
-  nama: "", harga: "", jenis: "makanan", tersedia: true, stok: "0", foto_url: "",
+  nama: "", harga: "", jenis: "makanan", tersedia: true, stok: "0", foto_url: "", deskripsi: "",
 };
 
 export default function AdminDashboard() {
@@ -97,6 +98,7 @@ export default function AdminDashboard() {
       tersedia: form.tersedia,
       stok: parseInt(form.stok) || 0,
       foto_url,
+      deskripsi: form.deskripsi || null,
     };
     if (editId) {
       const { error } = await supabase.from("menu").update(payload).eq("id", editId);
@@ -124,12 +126,12 @@ export default function AdminDashboard() {
   return (
     <main className="min-h-screen dot-pattern">
       {/* Header */}
-      <header className="navy-gradient text-white px-4 pt-6 pb-5 relative overflow-hidden">
-        <div className="absolute -top-6 -right-6 w-24 h-24 bg-white/5 rounded-full" />
+      <header className="ocean-gradient text-white px-4 pt-6 pb-5 relative overflow-hidden shadow-lg border-b border-sky-950">
+        <div className="absolute -top-6 -right-6 w-24 h-24 bg-white/10 rounded-full blur-md" />
         <div className="max-w-5xl mx-auto flex items-center justify-between relative">
           <div>
-            <p className="text-blue-300 text-xs uppercase tracking-widest font-medium">{NAMA_EVENT}</p>
-            <h1 className="text-xl font-bold mt-0.5">⚙️ Admin Panel</h1>
+            <p className="text-sky-300 text-xs uppercase tracking-widest font-bold">{NAMA_EVENT}</p>
+            <h1 className="text-xl font-extrabold mt-0.5 tracking-tight flex items-center gap-2">🌊 ⚙️ Admin Panel</h1>
           </div>
           <div className="flex gap-2">
             <PreviewMenu menuList={menuList} />
@@ -151,7 +153,7 @@ export default function AdminDashboard() {
               key={t.val}
               onClick={() => setTab(t.val as "menu" | "riwayat")}
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-                tab === t.val ? "bg-[#1a2744] text-white shadow-md" : "text-gray-500 hover:text-gray-700"
+                tab === t.val ? "bg-[#0c4a6e] text-white shadow-md" : "text-sky-700 hover:text-sky-900 hover:bg-sky-50"
               }`}
             >
               {t.label}
@@ -165,7 +167,7 @@ export default function AdminDashboard() {
             <div className="flex justify-end">
               <button
                 onClick={() => { setEditId(null); setForm(formKosong); setFotoFile(null); setShowForm(true); }}
-                className="flex items-center gap-2 px-4 py-2 bg-[#1a2744] text-white rounded-xl text-sm font-semibold hover:bg-[#243357] active:scale-95 transition-all shadow-md"
+                className="flex items-center gap-2 px-4 py-2 bg-[#0c4a6e] text-white rounded-xl text-sm font-semibold hover:bg-[#0284c7] active:scale-95 transition-all shadow-md"
               >
                 <Plus className="w-4 h-4" /> Tambah Menu
               </button>
@@ -226,6 +228,7 @@ export default function AdminDashboard() {
                                 tersedia: menu.tersedia,
                                 stok: String(menu.stok ?? 0),
                                 foto_url: menu.foto_url ?? "",
+                                deskripsi: menu.deskripsi ?? "",
                               });
                               setFotoFile(null);
                               setShowForm(true);
@@ -338,6 +341,15 @@ export default function AdminDashboard() {
               </div>
             </div>
             <div className="space-y-1.5">
+              <Label className="text-sm font-medium text-gray-700">Deskripsi Menu</Label>
+              <textarea
+                value={form.deskripsi}
+                onChange={(e) => setForm({ ...form, deskripsi: e.target.value })}
+                placeholder="Contoh: Daging ayam renyah disiram saus madu pedas khas laut..."
+                className="flex min-h-[80px] w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-gray-200 focus:border-sky-400 focus:ring-sky-400"
+              />
+            </div>
+            <div className="space-y-1.5">
               <Label className="text-sm font-medium text-gray-700">Foto Menu</Label>
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => setFotoFile(e.target.files?.[0] ?? null)} />
               <button
@@ -365,7 +377,7 @@ export default function AdminDashboard() {
             <button
               onClick={handleSimpan}
               disabled={loadingSave}
-              className="px-4 py-2 bg-[#1a2744] text-white rounded-xl font-semibold hover:bg-[#243357] active:scale-95 transition-all disabled:opacity-50"
+              className="px-4 py-2 bg-[#0c4a6e] text-white rounded-xl font-semibold hover:bg-[#0284c7] active:scale-95 transition-all disabled:opacity-50"
             >
               {loadingSave ? "Menyimpan..." : "Simpan"}
             </button>
