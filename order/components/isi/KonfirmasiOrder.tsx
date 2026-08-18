@@ -1,6 +1,7 @@
 "use client";
 
 import { ItemKeranjang } from "@/types";
+import { formatOpsiLabel } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -50,11 +51,18 @@ export default function KonfirmasiOrder({
 
           <div className="border border-sky-100 rounded-xl divide-y divide-sky-50 overflow-hidden bg-white shadow-sm">
             {keranjang.map((item) => (
-              <div key={item.menu.id} className="flex justify-between px-4 py-2.5 text-xs md:text-sm">
-                <span className="text-slate-700 font-medium">{item.menu.nama} <span className="text-sky-600 font-bold">×{item.jumlah}</span></span>
-                <span className="font-bold text-slate-900">
-                  Rp {(item.menu.harga * item.jumlah).toLocaleString("id-ID")}
-                </span>
+              <div key={`${item.menu.id}-${item.opsi_dipilih?.join("-")}`} className="px-4 py-2.5 text-xs md:text-sm">
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-700 font-medium">
+                    {item.menu.nama} <span className="text-sky-600 font-bold">×{item.jumlah}</span>
+                  </span>
+                  <span className="font-bold text-slate-900 shrink-0">
+                    Rp {(item.menu.harga * item.jumlah).toLocaleString("id-ID")}
+                  </span>
+                </div>
+                {item.opsi_dipilih?.length > 0 && (
+                  <p className="text-[11px] text-slate-500 mt-0.5">{formatOpsiLabel(item.opsi_dipilih)}</p>
+                )}
               </div>
             ))}
           </div>

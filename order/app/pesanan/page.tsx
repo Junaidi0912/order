@@ -8,6 +8,7 @@ import TabelPesanan from "@/components/isi/TabelPesanan";
 import { toast } from "sonner";
 import { LogOut, Download, TrendingUp, ShoppingBag, Clock } from "lucide-react";
 import { logoutPenjual } from "@/lib/auth";
+import { formatOpsiLabel } from "@/lib/utils";
 import * as XLSX from "xlsx";
 
 // ── Ganti sesuai kebutuhan ──
@@ -83,7 +84,10 @@ export default function PesananPage() {
       Kelas: p.kelas,
       "No. WA": p.nomor_wa,
       "Tempat Pengantaran": p.tempat_pengantaran,
-      Menu: p.items.map((i) => `${i.menu.nama} x${i.jumlah}`).join(", "),
+      Menu: p.items.map((i) => {
+        const opsi = i.opsi_dipilih?.length ? ` (${formatOpsiLabel(i.opsi_dipilih)})` : "";
+        return `${i.menu.nama}${opsi} x${i.jumlah}`;
+      }).join(", "),
       Total: p.total_harga,
       Status: p.status,
     }));

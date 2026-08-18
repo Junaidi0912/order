@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
+import { formatOpsiLabel } from "@/lib/utils";
 import StatusBadge from "./StatusBadge";
 
 type Props = {
@@ -37,7 +38,10 @@ function formatWaktu(dateStr: string): string {
 }
 
 function formatPesanWA(p: Pesanan): string {
-  const menuList = p.items.map((i) => `• ${i.menu.nama} x${i.jumlah}`).join("\n");
+  const menuList = p.items.map((i) => {
+    const opsi = i.opsi_dipilih?.length ? ` (${formatOpsiLabel(i.opsi_dipilih)})` : "";
+    return `• ${i.menu.nama}${opsi} x${i.jumlah}`;
+  }).join("\n");
   const total = `Rp ${p.total_harga.toLocaleString("id-ID")}`;
   return encodeURIComponent(
     `Halo ${p.nama_pelanggan}! 👋\n\n` +
@@ -109,6 +113,9 @@ export default function TabelPesanan({ pesanan, onStatusChange, onHapus }: Props
                     {p.items.map((item, i) => (
                       <li key={i} className="text-slate-650">
                         {item.menu.nama} <span className="text-sky-600 font-bold">×{item.jumlah}</span>
+                        {item.opsi_dipilih?.length > 0 && (
+                          <span className="text-slate-400 text-xs block">{formatOpsiLabel(item.opsi_dipilih)}</span>
+                        )}
                       </li>
                     ))}
                   </ul>

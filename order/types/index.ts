@@ -8,11 +8,13 @@ export type Menu = {
   stok: number;
   created_at: string;
   deskripsi: string | null;
+  opsi?: string[];
 };
 
 export type ItemKeranjang = {
   menu: Menu;
   jumlah: number;
+  opsi_dipilih?: string[];
 };
 
 export type StatusPesanan = "baru" | "diproses" | "selesai";

@@ -32,10 +32,11 @@ type FormMenu = {
   stok: string;
   foto_url: string;
   deskripsi: string;
+  opsi: string;
 };
 
 const formKosong: FormMenu = {
-  nama: "", harga: "", jenis: "makanan", tersedia: true, stok: "0", foto_url: "", deskripsi: "",
+  nama: "", harga: "", jenis: "makanan", tersedia: true, stok: "0", foto_url: "", deskripsi: "", opsi: "",
 };
 
 export default function AdminDashboard() {
@@ -53,7 +54,14 @@ export default function AdminDashboard() {
   useEffect(() => {
     async function fetchMenu() {
       const { data } = await supabase.from("menu").select("*").order("created_at");
-      if (data) setMenuList(data);
+      if (data) {
+        setMenuList(
+          data.map((m) => ({
+            ...m,
+            opsi: Array.isArray(m.opsi) ? m.opsi : [],
+          }))
+        );
+      }
     }
     async function fetchPesanan() {
       const { data } = await supabase.from("pesanan").select("*").order("created_at", { ascending: false });
@@ -65,7 +73,14 @@ export default function AdminDashboard() {
 
   async function refreshMenu() {
     const { data } = await supabase.from("menu").select("*").order("created_at");
-    if (data) setMenuList(data);
+    if (data) {
+      setMenuList(
+        data.map((m) => ({
+          ...m,
+          opsi: Array.isArray(m.opsi) ? m.opsi : [],
+        }))
+      );
+    }
   }
 
   async function handleLogout() {
@@ -91,6 +106,11 @@ export default function AdminDashboard() {
       if (!url) { setLoadingSave(false); return; }
       foto_url = url;
     }
+    const opsiList = form.opsi
+      .split("\n")
+      .map((o) => o.trim())
+      .filter(Boolean);
+
     const payload = {
       nama: form.nama,
       harga: parseInt(form.harga),
@@ -99,6 +119,7 @@ export default function AdminDashboard() {
       stok: parseInt(form.stok) || 0,
       foto_url,
       deskripsi: form.deskripsi || null,
+      opsi: opsiList,
     };
     if (editId) {
       const { error } = await supabase.from("menu").update(payload).eq("id", editId);
@@ -229,6 +250,7 @@ export default function AdminDashboard() {
                                 stok: String(menu.stok ?? 0),
                                 foto_url: menu.foto_url ?? "",
                                 deskripsi: menu.deskripsi ?? "",
+                                opsi: (menu.opsi ?? []).join("\n"),
                               });
                               setFotoFile(null);
                               setShowForm(true);
@@ -275,7 +297,12 @@ export default function AdminDashboard() {
                     <TableCell>
                       <ul className="text-sm space-y-0.5">
                         {p.items.map((item, i) => (
-                          <li key={i} className="text-gray-600">{item.menu.nama} <span className="text-blue-500 font-medium">×{item.jumlah}</span></li>
+                          <li key={i} className="text-gray-600">
+                            {item.menu.nama} <span className="text-blue-500 font-medium">×{item.jumlah}</span>
+                            {item.opsi_dipilih?.length > 0 && (
+                              <span className="text-gray-400 text-xs block">{item.opsi_dipilih.join(", ")}</span>
+                            )}
+                          </li>
                         ))}
                       </ul>
                     </TableCell>
@@ -348,6 +375,16 @@ export default function AdminDashboard() {
                 placeholder="Contoh: Daging ayam renyah disiram saus madu pedas khas laut..."
                 className="flex min-h-[80px] w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-gray-200 focus:border-sky-400 focus:ring-sky-400"
               />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium text-gray-700">Pilihan Menu (opsional)</Label>
+              <textarea
+                value={form.opsi}
+                onChange={(e) => setForm({ ...form, opsi: e.target.value })}
+                placeholder={`Satu pilihan per baris, contoh:\nPedas Lvl 1\nPedas Lvl 2\nExtra Saus`}
+                className="flex min-h-[80px] w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-gray-200 focus:border-sky-400 focus:ring-sky-400"
+              />
+              <p className="text-xs text-gray-400">Pelanggan bisa centang pilihan ini saat memesan.</p>
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-gray-700">Foto Menu</Label>
