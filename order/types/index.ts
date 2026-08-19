@@ -25,6 +25,7 @@ export type Pesanan = {
   kelas: string;
   nomor_wa: string;
   tempat_pengantaran: string;
+  request?: string;
   items: ItemKeranjang[];
   total_harga: number;
   status: StatusPesanan;

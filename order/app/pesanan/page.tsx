@@ -88,6 +88,7 @@ export default function PesananPage() {
         const opsi = i.opsi_dipilih?.length ? ` (${formatOpsiLabel(i.opsi_dipilih)})` : "";
         return `${i.menu.nama}${opsi} x${i.jumlah}`;
       }).join(", "),
+      Request: p.request || "",
       Total: p.total_harga,
       Status: p.status,
     }));

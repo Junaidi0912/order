@@ -46,6 +46,7 @@ function formatPesanWA(p: Pesanan): string {
   return encodeURIComponent(
     `Halo ${p.nama_pelanggan}! 👋\n\n` +
     `Pesananmu sudah kami terima:\n${menuList}\n\n` +
+    (p.request?.trim() ? `Request: ${p.request}\n\n` : "") +
     `Total: *${total}*\n\n` +
     `Pesananmu sedang kami siapkan dan akan segera diantar ke tempatmu! 🚀🍽️\n` +
     `Terima kasih sudah memesan ya! 😊`
@@ -74,6 +75,7 @@ export default function TabelPesanan({ pesanan, onStatusChange, onHapus }: Props
               <TableHead className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Nama</TableHead>
               <TableHead className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Kelas</TableHead>
               <TableHead className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Menu</TableHead>
+              <TableHead className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Request</TableHead>
               <TableHead className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total</TableHead>
               <TableHead className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</TableHead>
               <TableHead className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Aksi</TableHead>
@@ -118,7 +120,10 @@ export default function TabelPesanan({ pesanan, onStatusChange, onHapus }: Props
                         )}
                       </li>
                     ))}
-                  </ul>
+                    </ul>
+                </TableCell>
+                <TableCell className="text-xs text-slate-600 max-w-[180px]">
+                  {p.request?.trim() ? p.request : <span className="text-slate-300">—</span>}
                 </TableCell>
                 <TableCell className="font-bold text-sky-700 whitespace-nowrap">
                   Rp {p.total_harga.toLocaleString("id-ID")}

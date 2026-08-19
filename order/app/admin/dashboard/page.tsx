@@ -280,7 +280,7 @@ export default function AdminDashboard() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-gray-50">
-                  {["Waktu", "Nama", "Kelas", "Tempat", "Menu", "Total", "Status"].map((h) => (
+                  {["Waktu", "Nama", "Kelas", "Tempat", "Menu", "Request", "Total", "Status"].map((h) => (
                     <TableHead key={h} className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</TableHead>
                   ))}
                 </TableRow>
@@ -305,6 +305,9 @@ export default function AdminDashboard() {
                           </li>
                         ))}
                       </ul>
+                    </TableCell>
+                    <TableCell className="text-xs text-gray-600 max-w-[180px]">
+                      {p.request?.trim() ? p.request : <span className="text-gray-300">—</span>}
                     </TableCell>
                     <TableCell className="font-bold text-blue-600 whitespace-nowrap">
                       Rp {p.total_harga.toLocaleString("id-ID")}

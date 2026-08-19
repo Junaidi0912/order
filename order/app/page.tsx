@@ -8,14 +8,13 @@ import KonfirmasiOrder from "@/components/isi/KonfirmasiOrder";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { cartItemKey, formatOpsiLabel } from "@/lib/utils";
 import { toast } from "sonner";
-import { ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
+import { Search, ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-react";
 
 // ── Ganti sesuai kebutuhan ──
 const NAMA_EVENT = "Mifive Kitchen";
 
-// ── Tambah/hapus kelas di sini ──
+// ─ Tambah/hapus kelas di sini ──
 const DAFTAR_KELAS = [
   "X 1",
   "X 2",
@@ -53,12 +52,19 @@ export default function OrderPage() {
   const [nama, setNama] = useState("");
   const [kelas, setKelas] = useState("");
   const [nomorWa, setNomorWa] = useState("");
+  const [request, setRequest] = useState(""); // ✅ State untuk request
+  const [search, setSearch] = useState("");
+  const [jenisAktif, setJenisAktif] = useState("Semua");
   const [showForm, setShowForm] = useState(false);
   const [showKonfirmasi, setShowKonfirmasi] = useState(false);
   const [sudahCek, setSudahCek] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    async function fetchMenu() {
+      const { data } = await supabase.from("menu").select("*").order("created_at");
+      if (data) setMenuList(data);
+    }
     fetchMenu();
   }, []);
 
@@ -68,46 +74,36 @@ export default function OrderPage() {
       .select("*")
       .eq("tersedia", true)
       .order("created_at");
-    if (data) {
-      setMenuList(
-        data.map((m) => ({
-          ...m,
-          opsi: Array.isArray(m.opsi) ? m.opsi : [],
-        }))
-      );
-    }
+    if (data) setMenuList(data);
   }
 
   const totalItem = keranjang.reduce((acc, i) => acc + i.jumlah, 0);
   const totalHarga = keranjang.reduce((acc, i) => acc + i.menu.harga * i.jumlah, 0);
 
-  function tambah(menu: Menu, opsiDipilih: string[] = []) {
-    const key = cartItemKey(menu.id, opsiDipilih);
+  const menuFiltered = menuList.filter((m) => {
+    const cocokJenis = jenisAktif === "Semua" || m.jenis === jenisAktif;
+    const cocokSearch = m.nama.toLowerCase().includes(search.toLowerCase());
+    return cocokJenis && cocokSearch;
+  });
+
+  function tambah(menu: Menu) {
     setKeranjang((prev) => {
-      const ex = prev.find((k) => cartItemKey(k.menu.id, k.opsi_dipilih) === key);
-      if (ex) {
-        return prev.map((k) =>
-          cartItemKey(k.menu.id, k.opsi_dipilih) === key ? { ...k, jumlah: k.jumlah + 1 } : k
-        );
-      }
-      return [...prev, { menu, jumlah: 1, opsi_dipilih: opsiDipilih }];
+      const ex = prev.find((k) => k.menu.id === menu.id);
+      if (ex) return prev.map((k) => k.menu.id === menu.id ? { ...k, jumlah: k.jumlah + 1 } : k);
+      return [...prev, { menu, jumlah: 1 }];
     });
   }
 
-  function kurangi(menuId: string, opsiDipilih: string[] = []) {
-    const key = cartItemKey(menuId, opsiDipilih);
+  function kurangi(menuId: string) {
     setKeranjang((prev) => {
-      const ex = prev.find((k) => cartItemKey(k.menu.id, k.opsi_dipilih) === key);
-      if (ex?.jumlah === 1) return prev.filter((k) => cartItemKey(k.menu.id, k.opsi_dipilih) !== key);
-      return prev.map((k) =>
-        cartItemKey(k.menu.id, k.opsi_dipilih) === key ? { ...k, jumlah: k.jumlah - 1 } : k
-      );
+      const ex = prev.find((k) => k.menu.id === menuId);
+      if (ex?.jumlah === 1) return prev.filter((k) => k.menu.id !== menuId);
+      return prev.map((k) => k.menu.id === menuId ? { ...k, jumlah: k.jumlah - 1 } : k);
     });
   }
 
-  function hapus(menuId: string, opsiDipilih: string[] = []) {
-    const key = cartItemKey(menuId, opsiDipilih);
-    setKeranjang((prev) => prev.filter((k) => cartItemKey(k.menu.id, k.opsi_dipilih) !== key));
+  function hapus(menuId: string) {
+    setKeranjang((prev) => prev.filter((k) => k.menu.id !== menuId));
   }
 
   function handleLanjut() {
@@ -134,6 +130,7 @@ export default function OrderPage() {
       nama_pelanggan: nama,
       kelas,
       nomor_wa: nomorWa,
+      request: request || "", // ✅ Simpan request ke database
       tempat_pengantaran: "",
       items: keranjang,
       total_harga: totalHarga,
@@ -158,6 +155,7 @@ export default function OrderPage() {
     setNama("");
     setKelas("");
     setNomorWa("");
+    setRequest(""); // ✅ Reset request
     setSudahCek(false);
     setShowKonfirmasi(false);
   }
@@ -172,7 +170,7 @@ export default function OrderPage() {
         <div className="relative max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-3">
-              <span className="text-3xl">🌊</span>
+              <span className="text-3xl"></span>
               <div>
                 <h1 className="text-2xl md:text-3xl font-black tracking-tight bg-gradient-to-r from-white to-sky-100 bg-clip-text text-transparent">{NAMA_EVENT}</h1>
                 <p className="text-sky-200 text-xs md:text-sm font-medium tracking-wide mt-0.5">Premium Coastline Kitchen & Taste 🍽️</p>
@@ -190,18 +188,50 @@ export default function OrderPage() {
               )}
             </button>
           </div>
+
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-sky-200/70" />
+            <input
+              placeholder="Cari hidangan lezat atau minuman segar..."
+              className="w-full bg-white/10 border border-white/20 text-white placeholder-sky-200/60 rounded-2xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white/15 transition-all shadow-inner"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
         </div>
       </header>
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
-        {menuList.length === 0 ? (
+        {/* Filter Jenis */}
+        <div className="flex gap-2">
+          {[
+            { val: "Semua", label: "🌊 Semua Menu" },
+            { val: "makanan", label: "🍱 Makanan" },
+            { val: "minuman", label: " Minuman" },
+          ].map((j) => (
+            <button
+              key={j.val}
+              onClick={() => setJenisAktif(j.val)}
+              className={`px-4 py-2 rounded-2xl text-xs md:text-sm font-bold tracking-wide transition-all ${
+                jenisAktif === j.val
+                  ? "bg-primary text-primary-foreground shadow-md shadow-sky-950/20 border border-transparent"
+                  : "bg-white text-sky-900 border border-slate-200 hover:border-slate-300 shadow-sm"
+              }`}
+            >
+              {j.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Grid Menu */}
+        {menuFiltered.length === 0 ? (
           <div className="text-center py-16 bg-white/80 backdrop-blur rounded-3xl border border-slate-100 shadow-sm">
             <p className="text-5xl mb-4 animate-bounce">🐠</p>
-            <p className="text-slate-400 text-sm font-medium">Menu sedang kosong</p>
+            <p className="text-slate-400 text-sm font-medium">Menu sedang kosong atau tidak ditemukan</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4.5 fade-in">
-            {menuList.map((menu) => (
+            {menuFiltered.map((menu) => (
               <MenuCard
                 key={menu.id}
                 menu={menu}
@@ -245,23 +275,20 @@ export default function OrderPage() {
           {/* Ringkasan Keranjang */}
           <div className="bg-white rounded-2xl border border-sky-100 divide-y divide-sky-50 mb-5 shadow-sm max-w-md mx-auto">
             {keranjang.map((item) => (
-              <div key={cartItemKey(item.menu.id, item.opsi_dipilih)} className="flex items-center gap-3 px-4 py-3.5">
+              <div key={item.menu.id} className="flex items-center gap-3 px-4 py-3.5">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-800 truncate">{item.menu.nama}</p>
-                  {item.opsi_dipilih?.length > 0 && (
-                    <p className="text-[11px] text-slate-500 truncate">{formatOpsiLabel(item.opsi_dipilih)}</p>
-                  )}
                   <p className="text-xs text-sky-600 font-semibold">Rp {item.menu.harga.toLocaleString("id-ID")}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <button className="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center font-bold" onClick={() => kurangi(item.menu.id, item.opsi_dipilih)}>
+                  <button className="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center font-bold" onClick={() => kurangi(item.menu.id)}>
                     <Minus className="w-3 h-3 text-slate-600" />
                   </button>
                   <span className="text-sm font-extrabold w-5 text-center text-slate-800">{item.jumlah}</span>
-                  <button className="w-7 h-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold" onClick={() => tambah(item.menu, item.opsi_dipilih)}>
+                  <button className="w-7 h-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold" onClick={() => tambah(item.menu)}>
                     <Plus className="w-3 h-3" />
                   </button>
-                  <button className="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center" onClick={() => hapus(item.menu.id, item.opsi_dipilih)}>
+                  <button className="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center" onClick={() => hapus(item.menu.id)}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -311,6 +338,21 @@ export default function OrderPage() {
               />
             </div>
 
+            {/* ✅ Field Request/Keterangan */}
+            <div className="space-y-1.5">
+              <Label className="text-slate-700 font-semibold text-sm flex items-center gap-2">
+                 Catatan / Request Pesanan
+                <span className="text-slate-400 font-normal text-xs">(Opsional)</span>
+              </Label>
+              <textarea
+                placeholder="Contoh: Tidak pakai es, Pedas level 3, dll..."
+                value={request}
+                onChange={(e) => setRequest(e.target.value)}
+                rows={3}
+                className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100 transition-all shadow-sm resize-none"
+              />
+            </div>
+
             {/* Checkbox Konfirmasi */}
             <label className="flex items-start gap-3 cursor-pointer group mt-2.5">
               <div className="relative mt-0.5 shrink-0">
@@ -354,6 +396,7 @@ export default function OrderPage() {
         nama={nama}
         kelas={kelas}
         keranjang={keranjang}
+        request={request}
         totalHarga={totalHarga}
         loading={loading}
         onConfirm={handleKonfirmasi}

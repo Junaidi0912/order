@@ -17,6 +17,7 @@ type Props = {
   nama: string;
   kelas: string;
   keranjang: ItemKeranjang[];
+  request?: string;
   totalHarga: number;
   loading: boolean;
   onConfirm: () => void;
@@ -28,6 +29,7 @@ export default function KonfirmasiOrder({
   nama,
   kelas,
   keranjang,
+  request,
   totalHarga,
   loading,
   onConfirm,
@@ -47,6 +49,12 @@ export default function KonfirmasiOrder({
           <div className="space-y-1 bg-sky-50/50 p-3 rounded-xl border border-sky-100/50">
             <p className="text-slate-600"><span className="font-semibold text-slate-500">Nama:</span> <strong className="text-slate-900">{nama}</strong></p>
             <p className="text-slate-600"><span className="font-semibold text-slate-500">Kelas / Bagian:</span> <strong className="text-slate-900">{kelas}</strong></p>
+            {request?.trim() && (
+              <p className="text-slate-600 pt-1 border-t border-sky-100/80">
+                <span className="font-semibold text-slate-500">Request:</span>{" "}
+                <strong className="text-slate-900 font-medium">{request}</strong>
+              </p>
+            )}
           </div>
 
           <div className="border border-sky-100 rounded-xl divide-y divide-sky-50 overflow-hidden bg-white shadow-sm">
