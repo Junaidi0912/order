@@ -37,7 +37,7 @@ export default function PesananPage() {
         if (payload.eventType === "INSERT") {
           setPesanan((prev) => [payload.new as Pesanan, ...prev]);
           toast("🔔 Pesanan baru masuk!", {
-            description: `Dari: ${(payload.new as Pesanan).nama_pelanggan}`,
+            description: `${(payload.new as Pesanan).nama_pelanggan}${(payload.new as Pesanan).request ? ` · ${(payload.new as Pesanan).request}` : ""}`,
           });
         }
         if (payload.eventType === "DELETE") {

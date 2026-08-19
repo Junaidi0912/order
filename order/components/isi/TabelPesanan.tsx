@@ -120,10 +120,19 @@ export default function TabelPesanan({ pesanan, onStatusChange, onHapus }: Props
                         )}
                       </li>
                     ))}
-                    </ul>
+                  </ul>
+                  {p.request?.trim() ? (
+                    <p className="mt-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 leading-snug">
+                      <span className="font-semibold">Request:</span> {p.request}
+                    </p>
+                  ) : null}
                 </TableCell>
-                <TableCell className="text-xs text-slate-600 max-w-[180px]">
-                  {p.request?.trim() ? p.request : <span className="text-slate-300">—</span>}
+                <TableCell className="text-xs text-slate-600 max-w-[200px] align-top">
+                  {p.request?.trim() ? (
+                    <span className="block whitespace-pre-wrap leading-snug">{p.request}</span>
+                  ) : (
+                    <span className="text-slate-300">—</span>
+                  )}
                 </TableCell>
                 <TableCell className="font-bold text-sky-700 whitespace-nowrap">
                   Rp {p.total_harga.toLocaleString("id-ID")}
