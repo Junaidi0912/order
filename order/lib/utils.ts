@@ -9,7 +9,7 @@ export function cartItemKey(menuId: string, opsiDipilih: string[] = []) {
   return `${menuId}::${[...opsiDipilih].sort().join("|")}`;
 }
 
-export function formatOpsiLabel(opsiDipilih: string[]) {
+export function formatOpsiLabel(opsiDipilih?: string[]) {
   if (!opsiDipilih?.length) return "";
   return opsiDipilih.join(", ");
 }
