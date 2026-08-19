@@ -115,7 +115,7 @@ export default function TabelPesanan({ pesanan, onStatusChange, onHapus }: Props
                     {p.items.map((item, i) => (
                       <li key={i} className="text-slate-650">
                         {item.menu.nama} <span className="text-sky-600 font-bold">×{item.jumlah}</span>
-                        {item.opsi_dipilih?.length > 0 && (
+                        {(item.opsi_dipilih?.length ?? 0) > 0 && (
                           <span className="text-slate-400 text-xs block">{formatOpsiLabel(item.opsi_dipilih)}</span>
                         )}
                       </li>

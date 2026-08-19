@@ -299,8 +299,8 @@ export default function AdminDashboard() {
                         {p.items.map((item, i) => (
                           <li key={i} className="text-gray-600">
                             {item.menu.nama} <span className="text-blue-500 font-medium">×{item.jumlah}</span>
-                            {item.opsi_dipilih?.length > 0 && (
-                              <span className="text-gray-400 text-xs block">{item.opsi_dipilih.join(", ")}</span>
+                            {(item.opsi_dipilih?.length ?? 0) > 0 && (
+                              <span className="text-gray-400 text-xs block">{item.opsi_dipilih?.join(", ")}</span>
                             )}
                           </li>
                         ))}

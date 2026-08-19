@@ -68,7 +68,7 @@ export default function KonfirmasiOrder({
                     Rp {(item.menu.harga * item.jumlah).toLocaleString("id-ID")}
                   </span>
                 </div>
-                {item.opsi_dipilih?.length > 0 && (
+                {(item.opsi_dipilih?.length ?? 0) > 0 && (
                   <p className="text-[11px] text-slate-500 mt-0.5">{formatOpsiLabel(item.opsi_dipilih)}</p>
                 )}
               </div>
