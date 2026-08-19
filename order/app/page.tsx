@@ -16,6 +16,7 @@ const NAMA_EVENT = "Mifive Kitchen";
 
 // ─ Tambah/hapus kelas di sini ──
 const DAFTAR_KELAS = [
+  "GTK",
   "X 1",
   "X 2",
   "X 3",
