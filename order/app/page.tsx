@@ -14,7 +14,7 @@ import { Search, ArrowRight, ShoppingCart, Minus, Plus, Trash2 } from "lucide-re
 // ── Ganti sesuai kebutuhan ──
 const NAMA_EVENT = "Mifive Kitchen";
 
-// ── Tambah/hapus kelas di sini ──
+// ─ Tambah/hapus kelas di sini ──
 const DAFTAR_KELAS = [
   "X 1",
   "X 2",
@@ -52,6 +52,7 @@ export default function OrderPage() {
   const [nama, setNama] = useState("");
   const [kelas, setKelas] = useState("");
   const [nomorWa, setNomorWa] = useState("");
+  const [request, setRequest] = useState(""); // ✅ State untuk request
   const [search, setSearch] = useState("");
   const [jenisAktif, setJenisAktif] = useState("Semua");
   const [showForm, setShowForm] = useState(false);
@@ -60,12 +61,12 @@ export default function OrderPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-  async function fetchMenu() {
-    const { data } = await supabase.from("menu").select("*").order("created_at");
-    if (data) setMenuList(data);
-  }
-  fetchMenu();
-}, []);
+    async function fetchMenu() {
+      const { data } = await supabase.from("menu").select("*").order("created_at");
+      if (data) setMenuList(data);
+    }
+    fetchMenu();
+  }, []);
 
   async function fetchMenu() {
     const { data } = await supabase
@@ -129,6 +130,7 @@ export default function OrderPage() {
       nama_pelanggan: nama,
       kelas,
       nomor_wa: nomorWa,
+      request: request || "", // ✅ Simpan request ke database
       tempat_pengantaran: "",
       items: keranjang,
       total_harga: totalHarga,
@@ -153,6 +155,7 @@ export default function OrderPage() {
     setNama("");
     setKelas("");
     setNomorWa("");
+    setRequest(""); // ✅ Reset request
     setSudahCek(false);
     setShowKonfirmasi(false);
   }
@@ -167,7 +170,7 @@ export default function OrderPage() {
         <div className="relative max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-3">
-              <span className="text-3xl">🌊</span>
+              <span className="text-3xl"></span>
               <div>
                 <h1 className="text-2xl md:text-3xl font-black tracking-tight bg-gradient-to-r from-white to-sky-100 bg-clip-text text-transparent">{NAMA_EVENT}</h1>
                 <p className="text-sky-200 text-xs md:text-sm font-medium tracking-wide mt-0.5">Premium Coastline Kitchen & Taste 🍽️</p>
@@ -204,7 +207,7 @@ export default function OrderPage() {
           {[
             { val: "Semua", label: "🌊 Semua Menu" },
             { val: "makanan", label: "🍱 Makanan" },
-            { val: "minuman", label: "🥤 Minuman" },
+            { val: "minuman", label: " Minuman" },
           ].map((j) => (
             <button
               key={j.val}
@@ -332,6 +335,21 @@ export default function OrderPage() {
                 value={nomorWa}
                 onChange={(e) => setNomorWa(e.target.value)}
                 className="rounded-xl border-slate-200 focus:border-sky-400 bg-white"
+              />
+            </div>
+
+            {/* ✅ Field Request/Keterangan */}
+            <div className="space-y-1.5">
+              <Label className="text-slate-700 font-semibold text-sm flex items-center gap-2">
+                 Catatan / Request Pesanan
+                <span className="text-slate-400 font-normal text-xs">(Opsional)</span>
+              </Label>
+              <textarea
+                placeholder="Contoh: Tidak pakai es, Pedas level 3, dll..."
+                value={request}
+                onChange={(e) => setRequest(e.target.value)}
+                rows={3}
+                className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100 transition-all shadow-sm resize-none"
               />
             </div>
 
