@@ -6,14 +6,12 @@ import { supabase } from "@/lib/supabase";
 import { Pesanan, StatusPesanan } from "@/types";
 import TabelPesanan from "@/components/isi/TabelPesanan";
 import { toast } from "sonner";
-import { LogOut, Download, TrendingUp, ShoppingBag, Clock } from "lucide-react";
+import { LogOut, Download, TrendingUp, ShoppingBag, Clock, UtensilsCrossed } from "lucide-react";
 import { logoutPenjual } from "@/lib/auth";
-import { formatOpsiLabel } from "@/lib/utils";
+import { formatOpsiLabel, formatVarianLabel } from "@/lib/utils";
 import * as XLSX from "xlsx";
 
-// ── Ganti sesuai kebutuhan ──
-const NAMA_EVENT = "Bisnis Day 2026";
-// ────────────────────────────
+const NAMA_EVENT = "Dapur Trilogii";
 
 export default function PesananPage() {
   const router = useRouter();
@@ -54,7 +52,6 @@ export default function PesananPage() {
     if (error) {
       toast.error("Gagal update status!");
     } else {
-      // Langsung update state lokal tanpa perlu refresh
       setPesanan((prev) =>
         prev.map((p) => (p.id === id ? { ...p, status } : p))
       );
@@ -83,19 +80,19 @@ export default function PesananPage() {
       Nama: p.nama_pelanggan,
       Kelas: p.kelas,
       "No. WA": p.nomor_wa,
-      "Tempat Pengantaran": p.tempat_pengantaran,
       Menu: p.items.map((i) => {
+        const varian = i.varian_dipilih?.length ? ` [${formatVarianLabel(i.varian_dipilih)}]` : "";
         const opsi = i.opsi_dipilih?.length ? ` (${formatOpsiLabel(i.opsi_dipilih)})` : "";
-        return `${i.menu.nama}${opsi} x${i.jumlah}`;
+        return `${i.menu.nama}${varian}${opsi} x${i.jumlah}`;
       }).join(", "),
-      Request: p.request || "",
+      Catatan: p.request || "",
       Total: p.total_harga,
       Status: p.status,
     }));
     const ws = XLSX.utils.json_to_sheet(data);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Pesanan");
-    XLSX.writeFile(wb, `pesanan-${new Date().toLocaleDateString("id-ID")}.xlsx`);
+    XLSX.writeFile(wb, `pesanan-trilogii-${new Date().toLocaleDateString("id-ID")}.xlsx`);
   }
 
   const pesananFiltered = filter === "semua"
@@ -109,32 +106,33 @@ export default function PesananPage() {
   const pesananBaru = pesanan.filter((p) => p.status === "baru").length;
 
   const filterOptions = [
-    { val: "semua", label: "Semua" },
+    { val: "semua", label: "✨ Semua" },
     { val: "baru", label: "🔴 Baru" },
     { val: "diproses", label: "🟡 Diproses" },
     { val: "selesai", label: "🟢 Selesai" },
   ] as const;
 
   return (
-    <main className="min-h-screen dot-pattern">
-      {/* Header */}
-      <header className="ocean-gradient text-white px-4 pt-6 pb-5 relative overflow-hidden shadow-lg border-b border-sky-950">
-        <div className="absolute -top-6 -right-6 w-24 h-24 bg-white/10 rounded-full blur-md" />
+    <main className="min-h-screen dot-pattern pb-12">
+      {/* Header Dapur Trilogii */}
+      <header className="trilogii-gradient text-slate-900 px-4 pt-6 pb-5 relative overflow-hidden shadow-md border-b border-yellow-300">
         <div className="max-w-5xl mx-auto flex items-center justify-between relative">
           <div>
-            <p className="text-sky-300 text-xs uppercase tracking-widest font-bold">{NAMA_EVENT}</p>
-            <h1 className="text-xl font-black mt-0.5 tracking-tight flex items-center gap-2">🌊 📋 Pesanan Masuk</h1>
+            <p className="text-slate-800 text-xs uppercase tracking-widest font-black">{NAMA_EVENT}</p>
+            <h1 className="text-xl font-black mt-0.5 tracking-tight flex items-center gap-2 text-slate-900">
+              <UtensilsCrossed className="w-5 h-5 text-slate-900" /> Pesanan Masuk
+            </h1>
           </div>
           <div className="flex gap-2">
             <button
               onClick={exportExcel}
-              className="flex items-center gap-1.5 px-3 py-2 bg-white/10 border border-white/20 rounded-xl text-sm font-medium hover:bg-white/20 transition-all"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-yellow-400 rounded-xl text-xs md:text-sm font-bold hover:bg-slate-800 transition-all shadow-xs"
             >
-              <Download className="w-4 h-4" /> Export
+              <Download className="w-4 h-4" /> Export Excel
             </button>
             <button
               onClick={handleLogout}
-              className="p-2 bg-white/10 border border-white/20 rounded-xl hover:bg-white/20 transition-all"
+              className="p-2.5 bg-slate-900 text-yellow-400 rounded-xl hover:bg-slate-800 transition-all shadow-xs"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -154,24 +152,24 @@ export default function PesananPage() {
               isText: false,
             },
             {
-              icon: <ShoppingBag className="w-5 h-5 text-sky-500" />,
+              icon: <ShoppingBag className="w-5 h-5 text-yellow-600" />,
               label: "Total Pesanan",
               val: pesanan.length,
-              color: "text-sky-900",
+              color: "text-slate-900",
               isText: false,
             },
             {
-              icon: <TrendingUp className="w-5 h-5 text-emerald-500" />,
+              icon: <TrendingUp className="w-5 h-5 text-emerald-600" />,
               label: "Pendapatan",
               val: `Rp ${totalPendapatan.toLocaleString("id-ID")}`,
-              color: "text-emerald-600",
+              color: "text-emerald-700",
               isText: true,
             },
           ].map((s, i) => (
-            <div key={i} className="bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm">
-              <div className="flex items-center gap-2 mb-1">
+            <div key={i} className="bg-white rounded-3xl border border-yellow-200 p-3.5 shadow-xs">
+              <div className="flex items-center gap-1.5 mb-1">
                 {s.icon}
-                <p className="text-xs text-slate-400 font-semibold">{s.label}</p>
+                <p className="text-xs text-slate-500 font-bold">{s.label}</p>
               </div>
               <p className={`font-black ${s.isText ? "text-sm md:text-base" : "text-2xl"} ${s.color}`}>
                 {s.val}
@@ -180,16 +178,16 @@ export default function PesananPage() {
           ))}
         </div>
 
-        {/* Filter */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        {/* Filter Bar */}
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
           {filterOptions.map((f) => (
             <button
               key={f.val}
               onClick={() => setFilter(f.val)}
-              className={`px-4 py-1.5 rounded-full text-sm font-bold tracking-wide whitespace-nowrap transition-all ${
+              className={`px-4 py-2 rounded-2xl text-xs md:text-sm font-black tracking-wide whitespace-nowrap transition-all ${
                 filter === f.val
-                  ? "bg-primary text-primary-foreground shadow-md"
-                  : "bg-white text-sky-850 border border-slate-200 hover:bg-sky-50/50 shadow-sm"
+                  ? "bg-slate-900 text-yellow-400 shadow-sm border border-slate-900"
+                  : "bg-white text-slate-700 border border-yellow-200 hover:bg-yellow-50 shadow-xs"
               }`}
             >
               {f.label}

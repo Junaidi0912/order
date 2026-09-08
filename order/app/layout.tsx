@@ -3,18 +3,18 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: "Mifive Kitchen",
-  description: "Aplikasi pemesanan menu digital",
+  title: "Dapur Trilogii",
+  description: "Aplikasi pemesanan menu digital Dapur Trilogii",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Pemesanan Menu",
+    title: "Dapur Trilogii",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1a2744",
+  themeColor: "#FFF44F",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,

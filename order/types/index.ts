@@ -9,12 +9,19 @@ export type Menu = {
   created_at: string;
   deskripsi: string | null;
   opsi?: string[];
+  varian?: string[];
+};
+
+export type VarianDipilih = {
+  nama: string;
+  jumlah: number;
 };
 
 export type ItemKeranjang = {
   menu: Menu;
   jumlah: number;
   opsi_dipilih?: string[];
+  varian_dipilih?: VarianDipilih[];
 };
 
 export type StatusPesanan = "baru" | "diproses" | "selesai";
